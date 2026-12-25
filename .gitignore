@@ -1,0 +1,55 @@
+# Bağımlılıklar (composer install / npm install ile geri gelir)
+/vendor
+/node_modules
+
+# Ortam dosyaları ve gizli bilgiler
+.env
+.env.*
+!.env.example
+/auth.json
+/storage/*.key
+/storage/pail
+
+# Derlenen ve çalışırken üretilen dosyalar
+/public/build
+/public/hot
+/public/storage
+/bootstrap/ssr
+*.log
+
+# Test çıktıları
+/.phpunit.cache
+.phpunit.result.cache
+/coverage
+
+# Veritabanı dökümleri ve yedekler
+*.sql
+*.sql.gz
+*.sqlite
+*.sqlite-journal
+
+# Yerel geliştirme araçları
+Homestead.json
+Homestead.yaml
+/.vagrant
+docker-compose.override.yml
+/.phpactor.json
+_ide_helper.php
+_ide_helper_models.php
+.phpstorm.meta.php
+
+# Editörler
+/.idea
+/.vscode
+/.fleet
+/.nova
+/.zed
+*.swp
+
+# Yapay zeka araçlarının kişisel ayarları
+/.claude/settings.local.json
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
