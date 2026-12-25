@@ -16,13 +16,20 @@ class SaveBcEventRequest extends FormRequest
 
     public function rules()
     {
-        return [
+        $rules = [
             'starts_on' => ['required', 'date_format:Y-m-d'],
             'ends_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
             'prizes' => ['required', 'array', 'min:1', 'max:50'],
             'prizes.*.count' => ['required', 'integer', 'min:1', 'max:1000'],
             'prizes.*.amount' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:1000000000'],
         ];
+
+        if (! $this->route('bc_event') && $this->boolean('add_users')) {
+            $rules['extra_usernames'] = ['required', 'array', 'list', 'size:3'];
+            $rules['extra_usernames.*'] = ['required', 'string', 'distinct'];
+        }
+
+        return $rules;
     }
 
     public function messages()
@@ -31,6 +38,7 @@ class SaveBcEventRequest extends FormRequest
             'starts_on.required' => 'Başlangıç tarihini seç.',
             'ends_on.required' => 'Bitiş tarihini seç.',
             'ends_on.after_or_equal' => 'Bitiş tarihi başlangıçtan önce olamaz.',
+            'extra_usernames.*' => 'Üç farklı kullanıcı adı gir.',
             'prizes.required' => 'En az bir ödül satırı olmalı.',
             'prizes.*.count.*' => 'Kazanan sayısı 1 ile 1000 arasında tam sayı olmalı.',
             'prizes.*.amount.*' => 'Kişi başı ödül 0 veya daha büyük, en fazla iki ondalıklı bir tutar olmalı.',
@@ -85,7 +93,7 @@ class SaveBcEventRequest extends FormRequest
         }
     }
 
-    /** @return array{starts_on: string, ends_on: string, prizes: array<int, array{count: int, amount: float}>} */
+    /** @return array{starts_on: string, ends_on: string, prizes: array<int, array{count: int, amount: float}>, extra_usernames?: list<string>} */
     public function eventData(): array
     {
         return [
@@ -95,6 +103,6 @@ class SaveBcEventRequest extends FormRequest
                 'count' => (int) $prize['count'],
                 'amount' => (float) $prize['amount'],
             ], array_values($this->input('prizes'))),
-        ];
+        ] + $this->safe()->only('extra_usernames');
     }
 }

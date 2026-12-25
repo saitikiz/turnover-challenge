@@ -34,7 +34,7 @@
                                 @endswitch
                             </td>
                             <td class="text-right">{{ $event->winnerCount() }}</td>
-                            <td class="text-right">{{ number_format($event->prizePool(), 2, ',', '.') }} ₺</td>
+                            <td class="text-right">{{ number_format($event->prizePool(), 2, ',', '.') . ' ₺' }}</td>
                             <td>
                                 @canany(['bc_total_turnover_access', 'bc_casino_turnover_access', 'bc_sport_turnover_access'])
                                     <a class="btn btn-xs btn-primary" href="{{ route('admin.bc-turnovers.index', ['event' => $event->id]) }}">Çevrimler</a>

@@ -23,6 +23,23 @@
                 </div>
             </div>
 
+            @unless($event->exists)
+                <div class="form-group form-check">
+                    <input class="form-check-input" type="checkbox" name="add_users" id="add_users" value="1" @checked(old('add_users'))>
+                    <label class="form-check-label" for="add_users">Kullanıcı tanımla</label>
+                </div>
+                <fieldset id="extra-users" @if(!old('add_users')) hidden disabled @endif>
+                    <div class="form-row">
+                        @for($i = 0; $i < 3; $i++)
+                            <div class="form-group col-md-3">
+                                <label class="required" for="username-{{ $i }}">{{ $i + 1 }}. kullanıcı adı</label>
+                                <input class="form-control" type="text" id="username-{{ $i }}" name="extra_usernames[]" value="{{ old('extra_usernames.'.$i) }}" required>
+                            </div>
+                        @endfor
+                    </div>
+                </fieldset>
+            @endunless
+
             <div class="form-group">
                 <label class="required">Ödül dağılımı</label>
                 <div class="table-responsive">
@@ -73,6 +90,10 @@
 @parent
 <script>
     $(function () {
+        $('#add_users').on('change', function () {
+            $('#extra-users').prop({ hidden: !this.checked, disabled: !this.checked })
+        })
+
         const body = document.querySelector('#prizes tbody')
         const template = document.getElementById('prize-row')
         const money = value => value.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺'
