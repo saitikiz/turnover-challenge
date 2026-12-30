@@ -38,9 +38,27 @@ class BcEventsTest extends TestCase
             ->assertSessionHasNoErrors()->assertRedirect('/admin/bc-events');
 
         $event = BcEvent::where('starts_on', '2027-01-04')->firstOrFail();
+        $this->assertNull($event->extra_usernames);
         $this->assertSame([[1, 1], [2, 4]], array_map(fn ($tier) => [$tier['first'], $tier['last']], $event->tiers()));
         $this->assertSame(130.5, $event->prizePool());
         $this->assertSame(BcEvent::first()->rules, $event->rules);
+    }
+
+    public function test_three_optional_usernames_are_saved_only_at_creation(): void
+    {
+        $this->get('/admin/bc-events/create')->assertSee('Kullanıcı tanımla');
+        $data = $this->data('2027-01-04', '2027-01-10') + ['add_users' => '1'];
+        $this->post('/admin/bc-events', $data + ['extra_usernames' => ['ada', 'efe']])
+            ->assertSessionHasErrors('extra_usernames');
+
+        $names = ['ada', 'efe', 'deniz'];
+        $this->post('/admin/bc-events', $data + ['extra_usernames' => $names])->assertSessionHasNoErrors();
+        $event = BcEvent::where('starts_on', $data['starts_on'])->firstOrFail();
+        $this->assertSame($names, $event->extra_usernames);
+        $this->get("/admin/bc-events/{$event->id}/edit")->assertOk()->assertDontSee('Kullanıcı tanımla');
+        $this->put("/admin/bc-events/{$event->id}", $data + ['extra_usernames' => ['x', 'y', 'z']])
+            ->assertSessionHasNoErrors();
+        $this->assertSame($names, $event->refresh()->extra_usernames);
     }
 
     public function test_dates_may_not_overlap_or_rewrite_a_started_event(): void

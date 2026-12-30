@@ -23,7 +23,7 @@ class ChallengeController extends Controller
 
         $status = $event->status();
         $target = $status === 'upcoming' ? $event->startsAt() : $event->endsAt();
-        $board = Cache::remember('challenge:board:'.$event->id, 60, fn () => $this->board($event));
+        $board = Cache::remember($event->boardCacheKey(), 1, fn () => $this->board($event));
 
         return view('challenge', [
             'event' => $event,
@@ -45,7 +45,7 @@ class ChallengeController extends Controller
             ->where('turnover', '>', 0)
             ->orderByDesc('turnover')
             ->orderBy('player_id')
-            ->limit($event->rankCount())
+            ->limit(min(100, $event->rankCount()))
             ->get(['username', 'turnover'])
             ->map(fn (BcTotalTurnover $row): array => [
                 'player' => self::mask($row->username),

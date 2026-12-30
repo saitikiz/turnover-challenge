@@ -2,7 +2,7 @@
 
 Bu dosya, projeyi ilk kez gören bir yapay zekâ ya da geliştirici içindir. Önce bunu oku, sonra yalnızca ihtiyacın olan dosyalara bak. Önemli bir değişiklik yaptığında ilgili bölümü ve en alttaki geliştirme günlüğünü güncelle.
 
-Son güncelleme: 24 Aralık 2026
+Son güncelleme: 25 Aralık 2026
 
 ## 1. Özet
 
@@ -12,7 +12,7 @@ Sunucu tarafında Blade ile çalışan, küçük bir Laravel yönetim paneli isk
 - Rol ve izin tabanlı yetkilendirme (kullanıcı → roller → izinler).
 - Etkinlikler (`/admin/bc-events`): tarih aralığı, ödül dağılımı ve kurallar etkinlik başına panelden yönetilir.
 - Çevrim listeleri (`/admin/bc-turnovers`): etkinlik seçilir; tek sayfada Toplam (ilk açılan), Casino ve Spor sekmeleri; çevrime göre sıralı, salt okunur.
-- Herkese açık yarışma sayfası (`/challenge`): giriş istemez, en yüksek toplam çevrimli 100 oyuncuyu gizlenmiş kullanıcı adıyla gösterir.
+- Herkese açık yarışma sayfası (`/challenge`) kullanıcı adlarını maskeler. Etkinliğin ödül dağılımındaki sıra sayısı kadar oyuncu gösterir, üst sınır 100 kişidir.
 - Dört yönetim ekranı: izinler, roller, kullanıcılar, departmanlar (departmanlar üst/alt ağaç yapısında).
 - BetConstruct (BC) backoffice'e giriş yapıp casino ve spor bahis tutarlarını 10 dakikada bir veritabanına yazan iki komut.
 - Departmanlar için bir REST API iskeleti (şu an kullanılamaz durumda, 6. bölüme bak).
@@ -78,7 +78,7 @@ php -d extension=pdo_sqlite vendor/bin/phpunit        # açık değilse
 | BC komutları | `app/Console/Commands/BcSyncPlayers.php`, `BcSyncSportBets.php` (zamanlama: `app/Console/Kernel.php`) |
 | BC çevrimleri | casino: `app/Models/BcCasinoTurnover.php`, tablo `bc_casino_turnovers`; spor: `BcSportTurnover.php`, tablo `bc_sport_turnovers`; toplam: `BcTotalTurnover.php`, view `bc_total_turnovers`; üç sekmeli ekran: `Admin/BcTurnoversController.php`, `resources/views/admin/bcTurnovers/` |
 | Etkinlikler | `app/Models/BcEvent.php` (tarih, durum, ödül hesapları, kural temizliği), `Admin/BcEventsController.php`, `SaveBcEventRequest.php`, `resources/views/admin/bcEvents/`, tablo `bc_events` |
-| Yarışma sayfası | `app/Http/Controllers/ChallengeController.php`, `resources/views/challenge.blade.php`, `config/challenge.php`, logo `public/images/logo.png` |
+| Yarışma sayfası | `app/Http/Controllers/ChallengeController.php`, `resources/views/challenge.blade.php`, `public/css/challenge.css`, `config/challenge.php`, `public/images/logo.png`, `public/images/challenge-cup.svg` |
 | BC ayarları | `config/bc.php`, `.env` içindeki `BC_*` |
 | Testler | `tests/Feature/` (`AuthTest`, `AdminPanelTest`, `BcEventsTest`, `BcSyncPlayersTest`, `ChallengePageTest`) |
 
@@ -138,10 +138,10 @@ Canlı sunucuda `schedule:work` yerine cron gerekir: `* * * * * cd /proje && php
 - Her etkinliğin çevrimi `event_id` ile ayrı saklanır, geçmiş sonuçlar kalır. Etkinlik tarihleri çakışamaz.
 - Başlamış etkinliğin başlangıcı, bitmiş etkinliğin iki tarihi de değiştirilemez; yoksa toplanmış çevrimler aralığa uymaz.
 - `prizes` JSON'dur: 1. sıradan başlayarak `[{count, amount}]`. Sıra aralıkları, kazanan sayısı ve havuz bundan hesaplanır. Tutar 0 ise o sıra ödülsüzdür ve kazanan sayılmaz. Hazır dağılım `config/challenge.php` içinde.
-- `rules` CKEditor ile ayrı sayfada düzenlenir ve kaydedilirken `BcEvent::setRulesAttribute` ile temizlenir, çünkü herkese açık sayfada HTML olarak basılır. Yeni etkinlik son etkinliğin kurallarını kopyalar.
-- **Karar:** Sıralamaya sahte oyuncu veya uydurma çevrim eklenmez; sıralama yalnızca gerçek veridir. Büyük ödül riski ödül dağılımından yönetilir.
+- `rules` CKEditor ile ayrı sayfada düzenlenir ve kaydedilirken `BcEvent::setRulesAttribute` ile temizlenir, çünkü herkese açık sayfada HTML olarak basılır. Yeni etkinlik, kural metni bulunan en son etkinliğin kurallarını kopyalar.
+- Sıralamada yalnızca etkinliğe ait pozitif toplam çevrimi olan gerçek oyuncular yer alır.
 
-**Yarışma sayfası** (`/challenge`, herkese açık): Veri `bc_total_turnovers` view'undan gelir, 60 saniye cache'lenir (`challenge:board:<etkinlik id>`). Sayfaya ve cache'e yalnızca gizlenmiş kullanıcı adı (`ko***8`) ve toplam yazılır; ad, tam kullanıcı adı ve `player_id` HTML'e asla konmamalı. Renkler: zemin `rgb(27, 32, 46)` ve onun mavi tonları, vurgulu yazılar gümüş/beyaz; yeşil ve sarı yazı kullanılmaz (Sait). Süren etkinliği gösterir; yoksa son biteni, o da yoksa başlayacak olanı. Geri sayım etkinliğin sonunda Türkiye saatiyle biter. Sayfa sıralamayı dakikada bir kendisi yeniler; "canlı" yazısı yalnızca son eşitleme 30 dakikadan yeniyse görünür. **Açık konu:** İlk etkinliğin kural metni başka bir sitenin (Alobet) sayfasından uyarlanmış taslaktır, Sait henüz onaylamadı. Yayına almadan önce panelden kontrol edilmeli.
+**Yarışma sayfası** (`/challenge`, herkese açık): Veri `bc_total_turnovers` view'undan gelir, 1 saniye cache'lenir (`challenge:board:<etkinlik id>`). Sayfaya ve cache'e yalnızca gizlenmiş kullanıcı adı (`ko***8`) ve toplam yazılır; ad, tam kullanıcı adı ve `player_id` HTML'e asla konmamalı. Renkler: zemin `rgb(27, 32, 46)` ve onun mavi tonları, vurgulu yazılar gümüş/beyaz; yeşil ve sarı yazı kullanılmaz (Sait). Süren etkinliği gösterir; yoksa son biteni, o da yoksa başlayacak olanı. Geri sayım etkinliğin sonunda Türkiye saatiyle biter. Sayfa sıralamayı dakikada bir kendisi yeniler; "canlı" yazısı yalnızca son eşitleme 30 dakikadan yeniyse görünür. **Açık konu:** İlk etkinliğin kural metni başka bir sitenin (Alobet) sayfasından uyarlanmış taslaktır, Sait henüz onaylamadı. Yayına almadan önce panelden kontrol edilmeli.
 
 **Yetki:** Çevrim sayfasında her sekmenin kendi izni vardır: `bc_total_turnover_access`, `bc_casino_turnover_access`, `bc_sport_turnover_access`. Kullanıcı yalnızca izinli olduğu sekmeyi görür, hiçbiri yoksa 403 alır. Hepsi yalnızca Admin rolündedir, çünkü gerçek oyuncu bilgisi gösterir. Seeder `bc_` ile başlayan izinleri User rolüne vermez. Saatler UTC'dir (`config/app.php`).
 
@@ -210,3 +210,5 @@ Canlı sunucuda `schedule:work` yerine cron gerekir: `* * * * * cd /proje && php
 - Paneldeki üç ayrı çevrim sayfası tek "Turnovers" sayfasında sekmelere toplandı, eski üç adres kaldırıldı. `/challenge` renkleri lacivert ve gümüş oldu.
 - Etkinlik yönetimi eklendi: `bc_events` tablosu, dört `bc_event_*` izni (yalnızca Admin), ödül formu ve kurallar sayfası. `BC_REPORT_FROM/TO` ayarları kaldırıldı. HTML temizliği için `symfony/html-sanitizer` kuruldu.
 - Spor raporunun son dakikası (23:59:00-23:59:59) atlanıyordu, düzeltildi. Toplam 49 test geçiyor.
+- `/challenge` ekranında tarih ve sayaç aynı başlıkta toplandı. Sıralama kendi içinde kaydırılır. Kurallar ve ödül tablosu aynı sayfada düğmelerle açılır. Yenile düğmesi, dakikalık otomatik güncellemeyle aynı listeyi ister.
+- Sıralama doğrudan `bc_total_turnovers` verilerinden oluşturulur. Ödüller yalnızca etkinliğin kayıtlı dağılımından hesaplanır.

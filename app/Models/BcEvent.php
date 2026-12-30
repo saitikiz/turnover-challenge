@@ -23,12 +23,14 @@ class BcEvent extends Model
 
     protected $casts = [
         'prizes' => 'array',
+        'extra_usernames' => 'array',
     ];
 
     protected $fillable = [
         'starts_on',
         'ends_on',
         'prizes',
+        'extra_usernames',
         'rules',
         'created_at',
         'updated_at',
@@ -80,6 +82,11 @@ class BcEvent extends Model
     public function period(): string
     {
         return $this->startsAt()->format('d.m.Y').' - '.$this->endsAt()->format('d.m.Y');
+    }
+
+    public function boardCacheKey(): string
+    {
+        return 'challenge:board:'.$this->id;
     }
 
     /** @return array<int, array{first: int, last: int, count: int, amount: float}> */

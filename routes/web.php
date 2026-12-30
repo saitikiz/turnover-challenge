@@ -1,13 +1,5 @@
 <?php
 
-Route::redirect('/', '/login');
-Route::get('/home', function () {
-    if (session('status')) {
-        return redirect()->route('admin.home')->with('status', session('status'));
-    }
-
-    return redirect()->route('admin.home');
-});
 
 // Herkese açık yarışma sayfası
 Route::get('challenge', 'ChallengeController@index')->name('challenge');

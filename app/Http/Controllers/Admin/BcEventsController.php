@@ -7,6 +7,7 @@ use App\Http\Requests\SaveBcEventRequest;
 use App\Models\BcEvent;
 use Gate;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 
 class BcEventsController extends Controller
@@ -31,8 +32,7 @@ class BcEventsController extends Controller
 
     public function store(SaveBcEventRequest $request)
     {
-        // Yeni etkinlik son etkinliğin kurallarıyla başlar, kurallar sayfasından değiştirilir.
-        $rules = BcEvent::orderByDesc('starts_on')->value('rules');
+        $rules = BcEvent::whereNotNull('rules')->latest('starts_on')->value('rules');
 
         BcEvent::create($request->eventData() + ['rules' => $rules]);
 
@@ -49,6 +49,7 @@ class BcEventsController extends Controller
     public function update(SaveBcEventRequest $request, BcEvent $bcEvent)
     {
         $bcEvent->update($request->eventData());
+        Cache::forget($bcEvent->boardCacheKey());
 
         return redirect()->route('admin.bc-events.index')->with('message', 'Etkinlik kaydedildi.');
     }
