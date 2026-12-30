@@ -11,7 +11,8 @@
             @method('PUT')
             @csrf
             <div class="form-group">
-                <textarea class="form-control" name="rules" id="rules" rows="16">{{ old('rules', $event->rules) }}</textarea>
+                <textarea class="form-control" name="rules" id="rules" rows="16">{{ old('rules', $event->rulesTemplate()) }}</textarea>
+                <small class="form-text text-muted">Site adı için <code>[site_adi]</code>, yarışma başlığı için <code>[yarisma_adi]</code> kullanabilirsin. Bu alanlar yayında otomatik doldurulur.</small>
                 <span class="help-block">Bu metin yalnızca bu etkinliğin herkese açık sayfasında görünür. Boş bırakılırsa kurallar kutusu gizlenir.</span>
             </div>
             <div class="form-group">

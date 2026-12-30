@@ -1,6 +1,6 @@
 <?php
 
 return [
-    'site_title' => 'UnitTree',
+    'site_title' => config('branding.admin_name'),
 
 ];

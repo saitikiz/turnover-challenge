@@ -3,7 +3,7 @@
     $tiers = $event->tiers();
     $prizeOf = fn (int $rank) => collect($tiers)->first(fn ($tier) => $rank <= $tier['last'])['amount'] ?? 0;
     $prize = fn ($amount) => $amount > 0 ? $money($amount) : '-';
-    $labels = ['upcoming' => 'BAŞLAMASINA KALAN SÜRE', 'active' => 'ÖDÜL KAZANMANA KALAN SÜRE'];
+    $labels = ['upcoming' => config('branding.upcoming_label'), 'active' => config('branding.countdown_label')];
     $parts = [
         'gün' => intdiv($remaining, 86400),
         'saat' => intdiv($remaining, 3600) % 24,
@@ -17,13 +17,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1b202e">
-    <title>MilliBahis Çevrim Yarışması</title>
+    <title>{{ config('app.name') }} · {{ config('branding.challenge_title') }}</title>
     <link rel="stylesheet" href="{{ asset('css/challenge.css') }}?v={{ filemtime(public_path('css/challenge.css')) }}">
 </head>
 <body>
 <main>
     <header class="masthead">
-        <img src="{{ asset('images/logo.png') }}" width="360" height="73" alt="MilliBahis">
+        <div class="site-brand">
+            @if ($logo = \App\Support\BrandLogo::url())
+                <img src="{{ $logo }}" alt="{{ config('app.name') }}">
+            @else
+                <strong>{{ config('app.name') }}</strong>
+            @endif
+        </div>
         <div class="status" id="status">
             @if ($live)<span class="live">canlı</span>@endif
             @if ($updatedAt)
@@ -41,7 +47,10 @@
             <div class="identity">
                 <img class="cup" src="{{ asset('images/challenge-cup.svg') }}" width="120" height="100" alt="">
                 <div>
-                    <h1 id="title">Çevrim Yarışması</h1>
+                    <h1 id="title">{{ config('branding.challenge_title') }}</h1>
+                    @if (config('branding.slogan'))
+                        <p class="slogan">{{ config('branding.slogan') }}</p>
+                    @endif
                     <div class="dates">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
                         {{ $event->period() }}
@@ -116,7 +125,7 @@
             <button aria-label="Kapat">×</button>
         </form>
         {{-- Kaydedilirken temizlenir: BcEvent::setRulesAttribute --}}
-        <div class="rules-text">{!! $event->rules !!}</div>
+        <div class="rules-text">{!! $event->renderedRules() !!}</div>
     </dialog>
 @endif
 <dialog id="prizes" aria-labelledby="prizes-title">
