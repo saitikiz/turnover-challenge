@@ -1,66 +1,100 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Turnover Challenge
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+BetConstruct casino ve spor çevrimlerini toplar. Etkinlikleri ve ödülleri yönetim panelinden düzenleyebilir, sıralamayı `/challenge` sayfasında yayınlayabilirsin.
 
-## About Laravel
+## 1. cPanel'i hazırla
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Örneklerde `CPANEL_KULLANICI_ADI` yerine cPanel'e giriş yaptığın kullanıcı adını yaz. Projeyi farklı bir klasöre yüklediysen komutlardaki `www` kısmını da değiştir. Proje kökü, `artisan` dosyasının bulunduğu klasördür.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **MultiPHP Manager** üzerinden alan adı için PHP **8.3** seç.
+- Projeyi `/home/CPANEL_KULLANICI_ADI/www` klasörüne yükle. Alan adının **Document Root** değerini `/home/CPANEL_KULLANICI_ADI/www/public` olarak ayarla.
+- `www` zaten herkese açık `public_html` klasörüne bağlıysa projeyi `/home/CPANEL_KULLANICI_ADI/turnover` gibi ayrı bir klasöre kur. Alan adını bu klasörün `public` dizinine yönlendir ve cron dahil tüm komutlarda `www` yerine `turnover` kullan.
+- **MySQL Databases** bölümünde boş bir veritabanı ve kullanıcı oluştur. Kullanıcıyı bu veritabanına tüm yetkilerle ekle. Kurulumda `CREATE VIEW` yetkisi de kullanılır.
+- `storage` ve `bootstrap/cache` klasörlerinin PHP tarafından yazılabilir olduğundan emin ol.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 2. Composer paketlerini kur
 
-## Learning Laravel
+**cPanel → Terminal** bölümünde aşağıdaki komutları çalıştır. Kalan terminal adımlarını da aynı klasörde uygula.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```bash
+cd /home/CPANEL_KULLANICI_ADI/www
+/opt/cpanel/ea-php83/root/usr/bin/php /opt/cpanel/composer/bin/composer install --no-dev --optimize-autoloader
+cp -n .env.example .env
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## 3. Ortam ayarlarını düzenle
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Dosya Yöneticisi'nde gizli dosyaları göster ve `.env` dosyasındaki ilgili satırları düzenle. Veritabanı ve kullanıcı adlarını cPanel'de görünen ön ekleriyle birlikte yaz.
 
-## Laravel Sponsors
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://alanadiniz.com
+APP_NAME="Site Adı"
+APP_SLOGAN="Site sloganı"
+ADMIN_NAME="Yönetim Paneli"
+ADMIN_SLOGAN=""
+CHALLENGE_TITLE="Çevrim Yarışması"
+BRAND_LOGO=logo_23445125123.png
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+DB_CONNECTION=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_DATABASE=CPANEL_KULLANICI_ADI_yarisma
+DB_USERNAME=CPANEL_KULLANICI_ADI_dbuser
+DB_PASSWORD="VERITABANI_SIFRESI"
 
-### Premium Partners
+BC_EMAIL="BETCONSTRUCT_EPOSTA"
+BC_PASSWORD="BETCONSTRUCT_SIFRESI"
+BC_TOTP="BETCONSTRUCT_TOTP_ANAHTARI"
+BC_SPORT_CURRENCY=TRY
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+`BC_TOTP` alanına iki aşamalı doğrulama kurulurken verilen sabit Base32 anahtarını yaz. Altı haneli kod süreli olduğu için burada çalışmaz.
 
-## Contributing
+## 4. İlk kurulumu tamamla
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Aşağıdaki komutları yalnızca yeni kurulumda, boş veritabanıyla çalıştır.
 
-## Code of Conduct
+```bash
+/opt/cpanel/ea-php83/root/usr/bin/php artisan key:generate --force
+/opt/cpanel/ea-php83/root/usr/bin/php artisan migrate --seed --force
+/opt/cpanel/ea-php83/root/usr/bin/php artisan storage:link
+/opt/cpanel/ea-php83/root/usr/bin/php artisan config:cache
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Logo** dosyasını `public/storage/logos/` klasörüne yükle. Gerekirse `logos` klasörünü oluştur. `BRAND_LOGO` alanına yalnızca dosya adını yaz. `public/storage` bağlantısı zaten varsa `storage:link` adımını atla.
+- **Yönetim paneli** için `https://alanadiniz.com/admin` adresini aç. İlk girişte `admin@admin.com` ve `password` kullan. Siteyi yayına açmadan önce `/profile/password` sayfasından e-posta adresini ve şifreyi değiştir.
+- **Etkinlik** oluşturmak için `/admin/bc-events` sayfasını aç. Sıralamayı `https://alanadiniz.com/challenge` adresinden kontrol et.
 
-## Security Vulnerabilities
+## 5. Cron görevini ekle
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**cPanel → Cron Jobs → Add New Cron Job** bölümünde **Once Per Minute** seç. Dakika, saat, gün, ay ve haftanın günü alanlarının her birine `*` gelmeli.
 
-## License
+**Command** alanına kullanıcı adını değiştirerek yalnızca şu satırı yapıştır.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+cd /home/CPANEL_KULLANICI_ADI/www && /opt/cpanel/ea-php83/root/usr/bin/php artisan schedule:run >> /dev/null 2>&1
+```
+
+Tek cron kaydı yeterli. Laravel her dakika zamanı kontrol eder ve `bc:sync-players` ile `bc:sync-sport-bets` görevlerini 10 dakikada bir çalıştırır.
+
+Görevleri listelemek için **Terminal** üzerinden çalıştır.
+
+```bash
+cd /home/CPANEL_KULLANICI_ADI/www && /opt/cpanel/ea-php83/root/usr/bin/php artisan schedule:list
+```
+
+## Sonraki güncellemeler
+
+Önce veritabanını yedekle. Dosyaları güncellerken `.env` ve `storage/app/public/logos/` klasörünü koru. `APP_KEY` değerini değiştirme ve ilk kurulumdaki `--seed` adımını tekrarlama.
+
+```bash
+cd /home/CPANEL_KULLANICI_ADI/www
+/opt/cpanel/ea-php83/root/usr/bin/php /opt/cpanel/composer/bin/composer install --no-dev --optimize-autoloader
+/opt/cpanel/ea-php83/root/usr/bin/php artisan migrate --force
+/opt/cpanel/ea-php83/root/usr/bin/php artisan config:cache
+/opt/cpanel/ea-php83/root/usr/bin/php artisan view:clear
+```
+
+Yalnızca `.env` değiştiyse proje kökünde `/opt/cpanel/ea-php83/root/usr/bin/php artisan config:cache` çalıştırman yeterli.

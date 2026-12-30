@@ -65,8 +65,9 @@ button:disabled { opacity: .7; cursor: progress; }
     align-items: center;
 }
 .masthead { min-height: 56px; gap: 10px; }
-.masthead img { width: 158px; height: auto; margin: 0 auto 5px 0; }
-.status { gap: 12px; font-size: 12px; color: var(--muted); }
+.site-brand { margin-right: auto; min-width: 0; font-size: 21px; line-height: 1.15; overflow-wrap: anywhere; }
+.site-brand img { display: block; max-width: 175px; max-height: 40px; }
+.status { flex: none; gap: 12px; font-size: 12px; color: var(--muted); }
 .updated::first-letter { text-transform: uppercase; }
 .live {
     color: #b8d9ff;
@@ -119,12 +120,13 @@ button:disabled { opacity: .7; cursor: progress; }
     mask-image: linear-gradient(110deg, transparent 30%, black 55%, transparent 80%);
 }
 .banner::after { transform: rotate(180deg); opacity: .65; }
-.identity { gap: 12px; }
+.identity { gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.slogan { margin: 3px 0 0; font-size: 13px; color: #e1ecff; }
 .cup { width: 96px; height: auto; filter: drop-shadow(0 4px 6px #091f5f59); }
 h1 { margin: 0; font-size: clamp(22px, 2.6vw, 28px); line-height: 1.15; font-weight: 750; letter-spacing: -.035em; }
 .dates { gap: 6px; font-size: 13px; color: #d1e3ff; margin-top: 5px; font-weight: 500; }
 .dates svg { width: 15px; height: 15px; }
-.countdown { text-align: center; }
+.countdown { text-align: center; flex: none; max-width: 46%; overflow-wrap: anywhere; }
 .countdown-label { font-size: 10px; letter-spacing: .11em; font-weight: 700; color: #c2d6ff; }
 .countdown-time { justify-content: center; gap: 6px; font-size: 16px; font-weight: 600; }
 .countdown-time span {
@@ -245,7 +247,7 @@ dialog tfoot td { background: #2c3c5c; color: white; font-weight: 700; }
 @media (max-width: 760px) {
     main { padding: 0 8px 8px; min-height: 520px; }
     .masthead { min-height: 50px; gap: 6px; }
-    .masthead img { width: 128px; }
+    .site-brand img { max-width: 140px; max-height: 36px; }
     .identity { gap: 6px; }
     .cup { width: 76px; }
     .banner { padding: 7px 10px; }
@@ -260,7 +262,9 @@ dialog tfoot td { background: #2c3c5c; color: white; font-weight: 700; }
 }
 @media (max-width: 600px) {
     :root { --radius: 11px; }
-    .masthead img { width: min(33vw, 132px); }
+    .site-brand { font-size: 15px; }
+    .site-brand img { max-width: min(33vw, 132px); max-height: 32px; }
+    .slogan { font-size: 12px; }
     .status { gap: 6px; font-size: 10px; }
     .updated { max-width: 100px; text-align: right; }
     .live { font-size: 9px; padding: 2px 6px; gap: 5px; }
@@ -270,7 +274,7 @@ dialog tfoot td { background: #2c3c5c; color: white; font-weight: 700; }
     .identity { gap: 8px; }
     .cup { width: 74px; }
     .dates { font-size: 12px; margin-top: 3px; }
-    .countdown { display: flex; gap: 9px; align-items: center; }
+    .countdown { display: flex; gap: 9px; align-items: center; max-width: 100%; }
     .countdown-label { width: 82px; font-size: 9px; letter-spacing: .04em; }
     .countdown-time { gap: 4px; font-size: 14px; }
     .countdown-time span { min-width: 46px; margin: 0; font-size: 10px; padding: 2px 4px; }

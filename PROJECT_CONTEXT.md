@@ -1,8 +1,8 @@
-# Proje bağlamı: turnover-challenge (panel adı: "UnitTree")
+# Proje bağlamı: turnover-challenge
 
 Bu dosya, projeyi ilk kez gören bir yapay zekâ ya da geliştirici içindir. Önce bunu oku, sonra yalnızca ihtiyacın olan dosyalara bak. Önemli bir değişiklik yaptığında ilgili bölümü ve en alttaki geliştirme günlüğünü güncelle.
 
-Son güncelleme: 25 Aralık 2026
+Son güncelleme: 30 Aralık 2026
 
 ## 1. Özet
 
@@ -55,6 +55,29 @@ php -d extension=pdo_sqlite vendor/bin/phpunit        # açık değilse
 
 `phpunit.xml` içindeki SQLite ayarını kaldırma: testler `RefreshDatabase` kullanır, yani bağlandığı veritabanındaki tabloları silip yeniden kurar.
 
+### Her kurulumun marka ayarları
+
+Her sitenin kendi `.env` dosyasında `APP_URL` ve aşağıdaki değerleri ayarla.
+
+```dotenv
+APP_NAME="Örnek Site"
+APP_SLOGAN="Birlikte yarışıyoruz"
+ADMIN_NAME=""
+ADMIN_SLOGAN=""
+BRAND_LOGO=logo_23445125123.png
+CHALLENGE_TITLE="Çevrim Yarışması"
+CHALLENGE_COUNTDOWN_LABEL="ÖDÜL KAZANMANA KALAN SÜRE"
+CHALLENGE_UPCOMING_LABEL="BAŞLAMASINA KALAN SÜRE"
+```
+
+Panel adı ve sloganı boşsa site değerleri kullanılır. Etkinlik kurallarında `[site_adi]` ve `[yarisma_adi]` yayın sırasında yerlerine yazılır.
+
+1. `public/storage` yoksa proje kökünde bir kez `php artisan storage:link` çalıştır. Laravel bağlantısı varsa `public/storage/logos/` ile `storage/app/public/logos/` aynı klasördür. Bağlantı desteklenmiyorsa doğrudan `public/storage/logos/` klasörünü oluştur.
+2. Logoyu bu klasöre yükle. `BRAND_LOGO` yalnızca dosya adını alır. İngilizce harf veya rakamla başla, ad içinde nokta, alt çizgi ve tire kullanabilirsin. PNG, JPG, JPEG, WebP ve GIF desteklenir. Dosya yoksa marka adı görünür.
+3. Sunucuda `.env` değişince `php artisan config:cache` çalıştır. Aynı adlı logo değiştiğinde görselin adresi dosya tarihine göre yenilenir.
+
+Git güncellemeleri logolara dokunmaz. Dosyaları silerek yeniden dağıtım yapıyorsan `.env` ve logoların bulunduğu fiziksel klasörü koru. Yeni sürümde gerekirse bağlantıyı yeniden kur.
+
 ## 3. Hangi dosyada ne var
 
 | Konu | Dosya |
@@ -78,7 +101,8 @@ php -d extension=pdo_sqlite vendor/bin/phpunit        # açık değilse
 | BC komutları | `app/Console/Commands/BcSyncPlayers.php`, `BcSyncSportBets.php` (zamanlama: `app/Console/Kernel.php`) |
 | BC çevrimleri | casino: `app/Models/BcCasinoTurnover.php`, tablo `bc_casino_turnovers`; spor: `BcSportTurnover.php`, tablo `bc_sport_turnovers`; toplam: `BcTotalTurnover.php`, view `bc_total_turnovers`; üç sekmeli ekran: `Admin/BcTurnoversController.php`, `resources/views/admin/bcTurnovers/` |
 | Etkinlikler | `app/Models/BcEvent.php` (tarih, durum, ödül hesapları, kural temizliği), `Admin/BcEventsController.php`, `SaveBcEventRequest.php`, `resources/views/admin/bcEvents/`, tablo `bc_events` |
-| Yarışma sayfası | `app/Http/Controllers/ChallengeController.php`, `resources/views/challenge.blade.php`, `public/css/challenge.css`, `config/challenge.php`, `public/images/logo.png`, `public/images/challenge-cup.svg` |
+| Yarışma sayfası | `app/Http/Controllers/ChallengeController.php`, `resources/views/challenge.blade.php`, `public/css/challenge.css`, `config/challenge.php`, `public/images/challenge-cup.svg` |
+| Site ve panel markası | `config/branding.php`, `app/Support/BrandLogo.php`, `resources/views/partials/admin-brand.blade.php`, `public/storage/logos/` |
 | BC ayarları | `config/bc.php`, `.env` içindeki `BC_*` |
 | Testler | `tests/Feature/` (`AuthTest`, `AdminPanelTest`, `BcEventsTest`, `BcSyncPlayersTest`, `ChallengePageTest`) |
 
@@ -212,3 +236,4 @@ Canlı sunucuda `schedule:work` yerine cron gerekir: `* * * * * cd /proje && php
 - Spor raporunun son dakikası (23:59:00-23:59:59) atlanıyordu, düzeltildi. Toplam 49 test geçiyor.
 - `/challenge` ekranında tarih ve sayaç aynı başlıkta toplandı. Sıralama kendi içinde kaydırılır. Kurallar ve ödül tablosu aynı sayfada düğmelerle açılır. Yenile düğmesi, dakikalık otomatik güncellemeyle aynı listeyi ister.
 - Sıralama doğrudan `bc_total_turnovers` verilerinden oluşturulur. Ödüller yalnızca etkinliğin kayıtlı dağılımından hesaplanır.
+- Site ve panel adları, sloganlar, yarışma başlığı, sayaç metinleri ve logo dosya adı kurulumun `.env` ayarlarına bağlandı. Logo `public/storage/logos/` altından sunulur.

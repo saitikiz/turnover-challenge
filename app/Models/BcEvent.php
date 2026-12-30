@@ -118,6 +118,23 @@ class BcEvent extends Model
         return (float) array_sum(array_map(fn (array $prize) => $prize['count'] * $prize['amount'], $this->prizes));
     }
 
+    /** İlk kurulumdaki hazır metni, eski etkinlikleri yeniden kaydetmeden taşınabilir yapar. */
+    public function rulesTemplate(): string
+    {
+        return strtr((string) $this->rules, [
+            'MilliBahis genel bonus ve promosyon kuralları' => '[site_adi] genel bonus ve promosyon kuralları',
+            '🏁 Çevrim yarışması</h3>' => '🏁 [yarisma_adi]</h3>',
+        ]);
+    }
+
+    public function renderedRules(): string
+    {
+        return strtr($this->rulesTemplate(), [
+            '[site_adi]' => e(config('app.name')),
+            '[yarisma_adi]' => e(config('branding.challenge_title')),
+        ]);
+    }
+
     /** Kurallar herkese açık sayfada HTML olarak basılır, bu yüzden yalnızca güvenli etiketler kaydedilir. */
     public function setRulesAttribute(?string $html): void
     {

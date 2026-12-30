@@ -130,3 +130,42 @@ table.dataTable thead .sorting_desc {
 .custom-select.form-control-sm {
     padding: 0.25rem 1.5rem;
 }
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    max-width: 214px;
+    line-height: 1.2;
+    font-size: 17px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.admin-brand img { max-width: 130px; max-height: 29px; }
+.admin-brand small { width: 100%; font-size: 12px; opacity: .84; }
+.c-sidebar .c-sidebar-brand {
+    height: auto;
+    min-height: 56px;
+    flex-basis: auto;
+    padding: 6px 0;
+}
+.c-header .c-header-brand { height: auto; padding: 4px 0; }
+.c-header-brand .admin-brand img, .login-page .admin-brand img {
+    padding: 5px 10px;
+    max-height: 36px;
+    background: #222d46;
+    border-radius: 6px;
+}
+.login-page .admin-brand {
+    max-width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 26px;
+    text-align: left;
+}
+.login-page .admin-brand img { max-width: min(220px, 100%); max-height: 60px; padding: 9px 14px; }
+.login-page .admin-brand small { font-size: 14px; }
